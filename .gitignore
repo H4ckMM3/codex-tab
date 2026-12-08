@@ -1,0 +1,12 @@
+node_modules/
+dist/
+work/
+outputs/
+*.vsix
+!codex-tab-0.1.8.vsix
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx

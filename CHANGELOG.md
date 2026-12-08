@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.8
+
+Replaced the extension icon with an original black-and-white AI and TAB design.
+
+## 0.1.7
+
+Added an original extension icon and tightened the release package contents.
+
+## 0.1.3
+
+Explicit larger code generation with a task prompt, larger local context and timeout, and response token usage diagnostics.
+
+## 0.1.0
+
+Experimental MVP: Sign in with ChatGPT, account model selection, streaming Responses API, and inline completion. End-to-end use requires verification with an eligible account.

@@ -1,0 +1,171 @@
+{
+  "name": "codex-tab",
+  "version": "0.1.8",
+  "private": true,
+  "description": "Inline code completion using an eligible ChatGPT plan.",
+  "scripts": {
+    "dev": "node esbuild.mjs --watch",
+    "build": "tsc --noEmit && node esbuild.mjs",
+    "lint": "eslint src tests",
+    "test": "vitest run tests",
+    "package": "npm run build && vsce package --allow-missing-repository -o outputs/codex-tab.vsix"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.10.0",
+    "@types/vscode": "1.99.0",
+    "@vscode/vsce": "^3.9.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.1",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "ignore": "^7.0.17",
+    "jose": "^5.10.0"
+  },
+  "displayName": "Codex Tab",
+  "publisher": "codex-tab-local",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "AI",
+    "Programming Languages"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Code completion requires a trusted workspace."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexTab.signIn",
+        "title": "Codex Tab: Continue with ChatGPT"
+      },
+      {
+        "command": "codexTab.signOut",
+        "title": "Codex Tab: Sign out"
+      },
+      {
+        "command": "codexTab.toggle",
+        "title": "Codex Tab: Enable or disable autocomplete"
+      },
+      {
+        "command": "codexTab.selectModel",
+        "title": "Codex Tab: Select model"
+      },
+      {
+        "command": "codexTab.clearCache",
+        "title": "Codex Tab: Clear cache"
+      },
+      {
+        "command": "codexTab.logs",
+        "title": "Codex Tab: Show diagnostic logs"
+      },
+      {
+        "command": "codexTab.manageUsage",
+        "title": "Codex Tab: Manage ChatGPT usage"
+      },
+      {
+        "command": "codexTab.trigger",
+        "title": "Codex Tab: Trigger inline completion"
+      },
+      {
+        "command": "codexTab.menu",
+        "title": "Codex Tab: Open menu"
+      },
+      {
+        "command": "codexTab.generateBlock",
+        "title": "Codex Tab: Generate code block"
+      }
+    ],
+    "configuration": {
+      "title": "Codex Tab",
+      "properties": {
+        "codexTab.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable inline completion in trusted workspaces."
+        },
+        "codexTab.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model slug from your ChatGPT account catalog. Use Codex Tab: Select model."
+        },
+        "codexTab.autoTrigger": {
+          "type": "boolean",
+          "default": true,
+          "description": "Generate suggestions while typing."
+        },
+        "codexTab.debounceMs": {
+          "type": "number",
+          "default": 450,
+          "minimum": 300,
+          "maximum": 1000,
+          "description": "Delay before automatic generation, in milliseconds."
+        },
+        "codexTab.requestTimeoutMs": {
+          "type": "number",
+          "default": 60000,
+          "minimum": 1000,
+          "maximum": 120000,
+          "description": "Maximum request time in milliseconds."
+        },
+        "codexTab.cacheEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep an in-memory cache of suggestions."
+        },
+        "codexTab.maxCompletionLines": {
+          "type": "number",
+          "default": 300,
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Maximum lines in an automatic suggestion. Longer responses are discarded to avoid inserting incomplete code."
+        },
+        "codexTab.excludedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Gitignore-style paths excluded from requests."
+        },
+        "codexTab.maxBlockLines": {
+          "type": "number",
+          "default": 500,
+          "minimum": 10,
+          "maximum": 1000,
+          "description": "Maximum lines in an explicitly requested code block; larger responses are discarded instead of truncated."
+        },
+        "codexTab.blockTimeoutMs": {
+          "type": "number",
+          "default": 120000,
+          "minimum": 10000,
+          "maximum": 300000,
+          "description": "Timeout for explicit code block generation in milliseconds."
+        }
+      }
+    }
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "glob": "^15.0.2"
+    }
+  },
+  "icon": "media/icon-bw.png",
+  "galleryBanner": {
+    "color": "#000000",
+    "theme": "dark"
+  }
+}
