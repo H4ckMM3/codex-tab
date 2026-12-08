@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9
+
+Published English documentation and added the MIT license.
+
 ## 0.1.8
 
 Replaced the extension icon with an original black-and-white AI and TAB design.

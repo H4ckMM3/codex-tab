@@ -2,17 +2,11 @@
 
 VS Code inline code completion using the documented Sign in with ChatGPT open-source flow and direct Responses API requests. A qualifying ChatGPT account and permission to use its plan in this app are required. No API key is requested. This independent community project is not an official OpenAI or Microsoft extension. An eligible account is required; access depends on OpenAI availability and terms. This is an experimental implementation.
 
-## Скачать и установить
-
-1. Откройте раздел **Releases** этого репозитория и скачайте `codex-tab-0.1.8.vsix` из последнего выпуска. Файл также находится в корне репозитория.
-2. В VS Code откройте палитру команд и выберите **Extensions: Install from VSIX…**, затем выберите скачанный файл.
-3. Перезагрузите VS Code, откройте доверенную папку, выполните **Codex Tab: Continue with ChatGPT** и **Codex Tab: Select model**.
-
-Для работы нужен подходящий аккаунт ChatGPT и разрешение на использование подписки. Это независимый экспериментальный проект, не официальное расширение OpenAI. Не публикуйте личные данные, токены или журналы с содержимым ваших проектов.
-
 ## Install and verify
 
-1. In VS Code, choose **Extensions: Install from VSIX…** and select the downloaded `codex-tab-0.1.8.vsix`. Reload VS Code if prompted.
+Download [Codex Tab 0.1.9 (beta)](https://github.com/H4ckMM3/codex-tab/releases/tag/v0.1.9), then follow these steps.
+
+1. In VS Code, choose **Extensions: Install from VSIX…** and select the downloaded `codex-tab-0.1.9.vsix`. Reload VS Code if prompted.
 2. Open and trust a local folder, then open a regular source file inside it. Completions are disabled in untrusted workspaces, unsaved files and files outside the workspace.
 3. Run **Codex Tab: Continue with ChatGPT**, choose **Add ChatGPT account**, and approve plan usage in the system browser. The browser returns to a temporary `127.0.0.1` listener. Return to VS Code and check for the connection message. On SSH or remote extension hosts, the browser must be able to reach the extension host's loopback interface; this scenario has not been tested.
 4. Run **Codex Tab: Select model** and select a model from the account catalog. Model listing alone does not guarantee inference entitlement.
@@ -42,3 +36,7 @@ Node.js 22+ is recommended for the packaging tool. Run `npm install`, `npm run d
 Sign-in and inference have been observed in a single local test; cross-platform and other account configurations remain unverified. The extension has no project indexing, cross-file context, next-edit suggestions, UI localization, model recommendation, acceptance statistics or adaptive debounce. It caches up to 100 exact-context results. Streaming is collected until successful completion, so ghost text is not streamed incrementally. This MVP runs one generation at a time; it does not promise Copilot-level latency. The original request's broader features remain unimplemented.
 
 The `glob` override applies only to the development VSIX packager; its major-version compatibility is checked by packaging. `npm audit` should be rerun when dependencies change.
+
+## License
+
+The project is licensed under the [MIT License](LICENSE). Third-party licenses are included in `THIRD_PARTY_LICENSES`. OpenAI services and trademarks are subject to their own terms.
