@@ -19,7 +19,9 @@ export class SseParser {
 export class ResponsesClient {
   constructor(private readonly token: () => Promise<string>, private readonly fetcher: typeof fetch = fetch) {}
   private async request(path: string, init: RequestInit = {}): Promise<Response> {
+    init.signal?.throwIfAborted();
     const token = await this.token();
+    init.signal?.throwIfAborted();
     const response = await this.fetcher(`https://api.openai.com/v1/${path}`, { ...init, redirect: 'error', headers: { ...init.headers, Authorization: `Bearer ${token}` } });
     if (!response.ok) {
       let code = ''; try { const json = await response.json() as { error?: { code?: string } }; code = json.error?.code ?? ''; } catch { /* No server details in logs. */ }

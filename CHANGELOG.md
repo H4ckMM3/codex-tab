@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10
+
+Use excerpts from related project files to ground inline completions in existing APIs and conventions.
+
 ## 0.1.9
 
 Published English documentation and added the MIT license.

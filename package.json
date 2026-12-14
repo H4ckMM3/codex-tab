@@ -1,6 +1,6 @@
 {
   "name": "codex-tab",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "description": "Inline code completion using an eligible ChatGPT plan.",
   "scripts": {
@@ -154,6 +154,11 @@
           "minimum": 10000,
           "maximum": 300000,
           "description": "Timeout for explicit code block generation in milliseconds."
+        },
+        "codexTab.projectContext.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include small excerpts from related files in this trusted workspace in requests to OpenAI."
         }
       }
     }

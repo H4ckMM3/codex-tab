@@ -3,7 +3,7 @@ dist/
 work/
 outputs/
 *.vsix
-!codex-tab-0.1.9.vsix
+!codex-tab-0.1.10.vsix
 .env
 .env.*
 *.pem

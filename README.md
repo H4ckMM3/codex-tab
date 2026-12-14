@@ -4,9 +4,9 @@ VS Code inline code completion using the documented Sign in with ChatGPT open-so
 
 ## Install and verify
 
-Download [Codex Tab 0.1.9 (beta)](https://github.com/H4ckMM3/codex-tab/releases/tag/v0.1.9), then follow these steps.
+Download [Codex Tab 0.1.10 (beta)](https://github.com/H4ckMM3/codex-tab/releases/tag/v0.1.10), then follow these steps.
 
-1. In VS Code, choose **Extensions: Install from VSIX…** and select the downloaded `codex-tab-0.1.9.vsix`. Reload VS Code if prompted.
+1. In VS Code, choose **Extensions: Install from VSIX…** and select the downloaded `codex-tab-0.1.10.vsix`. Reload VS Code if prompted.
 2. Open and trust a local folder, then open a regular source file inside it. Completions are disabled in untrusted workspaces, unsaved files and files outside the workspace.
 3. Run **Codex Tab: Continue with ChatGPT**, choose **Add ChatGPT account**, and approve plan usage in the system browser. The browser returns to a temporary `127.0.0.1` listener. Return to VS Code and check for the connection message. On SSH or remote extension hosts, the browser must be able to reach the extension host's loopback interface; this scenario has not been tested.
 4. Run **Codex Tab: Select model** and select a model from the account catalog. Model listing alone does not guarantee inference entitlement.
@@ -15,15 +15,19 @@ Download [Codex Tab 0.1.9 (beta)](https://github.com/H4ckMM3/codex-tab/releases/
 
 The first successful inference, rather than successful sign-in or model listing, confirms plan usage for that request. Account eligibility, preview availability, model access and limits are controlled by OpenAI. See [Sign in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in), [models and inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference), and [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations).
 
+## Project context
+
+In a trusted workspace, completions can use up to four related source excerpts. Codex Tab prioritizes direct local JavaScript, TypeScript, and Python imports and checks open source files for names mentioned near the cursor. The prompt includes relative paths and excerpts, with a combined budget of about 2,400 characters for ordinary suggestions or 4,800 for explicit blocks. Set `codexTab.projectContext.enabled` to `false` to keep requests scoped to the current file. Aliases, transitive dependencies, and a full project index are outside this version's scope.
+
 ## Generate a larger block
 
-Run **Codex Tab: Generate code block**, describe the task in the input box, and wait without editing the file. The task text and a bounded prefix and suffix of the current file are sent to OpenAI. Leave the input empty to rely on a nearby comment. Review the ghost text and accept it with Tab. The default block limit is 500 lines and the default timeout is 120 seconds; use `codexTab.maxBlockLines` and `codexTab.blockTimeoutMs` to adjust them. Responses beyond the line limit are discarded rather than cut off. The model may still return incomplete or incorrect code. This is a single-file insertion assistant, not a multi-file agent.
+Run **Codex Tab: Generate code block**, describe the task in the input box, and wait without editing the file. OpenAI receives the task text, nearby code, and related excerpts when project context is enabled. Leave the input empty to rely on a nearby comment. Review the ghost text and accept it with Tab. The default block limit is 500 lines and the default timeout is 120 seconds; use `codexTab.maxBlockLines` and `codexTab.blockTimeoutMs` to adjust them. Responses beyond the line limit are discarded rather than cut off. The model may still return incomplete or incorrect code. This is a single-file insertion assistant, not a multi-file agent.
 
 The **Codex Tab: Show diagnostic logs** output shows input, output, total and cached-input tokens when OpenAI provides those counts in the completed response. A cache hit sends no new request. An interrupted or cancelled request can still consume tokens even when its usage is unavailable. Token counts are not a remaining subscription balance.
 
 ## Privacy and security
 
-The task description and only the active file's bounded prefix and suffix are sent to OpenAI. File content is untrusted data and the request has no tools. The extension requires Workspace Trust; it blocks non-file documents, outside-workspace paths, symlink paths, common credential names and content markers, configured `codexTab.excludedFiles`, and per-directory `.gitignore` and `.codexignore` rules. Ignore matching is conservative and does not implement Git's global excludes or `.git/info/exclude`. Secret detection is heuristic and **cannot guarantee detection of every secret**: review files before enabling, and add sensitive paths to exclusions. Logs contain request status and token counts, but not prompts, generated code, or access and refresh tokens. Suggestions are held in memory only. Account credentials use VS Code SecretStorage; the host ID and active registration are local. Telemetry is not implemented.
+OpenAI receives the task description, a bounded prefix and suffix of the active file, and related excerpts when project context is enabled. File content is untrusted data and the request has no tools. The extension requires Workspace Trust; it blocks non-file documents, outside-workspace paths, symlink paths, common credential names and content markers, configured `codexTab.excludedFiles`, and per-directory `.gitignore` and `.codexignore` rules. Ignore matching is conservative and does not implement Git's global excludes or `.git/info/exclude`. Secret detection is heuristic and **cannot guarantee detection of every secret**: review files before enabling, and add sensitive paths to exclusions. Logs contain request status and token counts, but not prompts, generated code, or access and refresh tokens. Suggestions are held in memory only. Account credentials use VS Code SecretStorage; the host ID and active registration are local. Telemetry is not implemented.
 
 Requests use `store: false`, `stream: true`, array input, and no tools. The model may still produce an incorrect or unwanted suggestion; inspect code before accepting it. No latency or quality guarantees are made. Large or truncated responses and errors do not modify files.
 
@@ -33,7 +37,7 @@ Node.js 22+ is recommended for the packaging tool. Run `npm install`, `npm run d
 
 ## Known limitations
 
-Sign-in and inference have been observed in a single local test; cross-platform and other account configurations remain unverified. The extension has no project indexing, cross-file context, next-edit suggestions, UI localization, model recommendation, acceptance statistics or adaptive debounce. It caches up to 100 exact-context results. Streaming is collected until successful completion, so ghost text is not streamed incrementally. This MVP runs one generation at a time; it does not promise Copilot-level latency. The original request's broader features remain unimplemented.
+Sign-in and inference have been observed in a single local test; cross-platform and other account configurations remain unverified. The extension has no full project index, next-edit suggestions, UI localization, model recommendation, acceptance statistics or adaptive debounce. It caches up to 100 exact-context results. Streaming is collected until successful completion, so ghost text is not streamed incrementally. This MVP runs one generation at a time; it does not promise Copilot-level latency. The original request's broader features remain unimplemented.
 
 The `glob` override applies only to the development VSIX packager; its major-version compatibility is checked by packaging. `npm audit` should be rerun when dependencies change.
 
