@@ -4,9 +4,9 @@ VS Code inline code completion using the documented Sign in with ChatGPT open-so
 
 ## Install and verify
 
-Download [Codex Tab 0.1.10 (beta)](https://github.com/H4ckMM3/codex-tab/releases/tag/v0.1.10), then follow these steps.
+Download [Codex Tab 0.1.11 (beta)](https://github.com/H4ckMM3/codex-tab/releases/tag/v0.1.11), then follow these steps.
 
-1. In VS Code, choose **Extensions: Install from VSIX…** and select the downloaded `codex-tab-0.1.10.vsix`. Reload VS Code if prompted.
+1. In VS Code, choose **Extensions: Install from VSIX…** and select the downloaded `codex-tab-0.1.11.vsix`. Reload VS Code if prompted.
 2. Open and trust a local folder, then open a regular source file inside it. Completions are disabled in untrusted workspaces, unsaved files and files outside the workspace.
 3. Run **Codex Tab: Continue with ChatGPT**, choose **Add ChatGPT account**, and approve plan usage in the system browser. The browser returns to a temporary `127.0.0.1` listener. Return to VS Code and check for the connection message. On SSH or remote extension hosts, the browser must be able to reach the extension host's loopback interface; this scenario has not been tested.
 4. Run **Codex Tab: Select model** and select a model from the account catalog. Model listing alone does not guarantee inference entitlement.
@@ -19,9 +19,15 @@ The first successful inference, rather than successful sign-in or model listing,
 
 In a trusted workspace, completions can use up to four related source excerpts. Codex Tab prioritizes direct local JavaScript, TypeScript, and Python imports and checks open source files for names mentioned near the cursor. The prompt includes relative paths and excerpts, with a combined budget of about 2,400 characters for ordinary suggestions or 4,800 for explicit blocks. Set `codexTab.projectContext.enabled` to `false` to keep requests scoped to the current file. Aliases, transitive dependencies, and a full project index are outside this version's scope.
 
+## Symbol-aware suggestions
+
+Codex Tab asks VS Code for definitions, type definitions, and up to two usage examples for a symbol near the cursor. Only bounded excerpts from allowed files in the current workspace are sent when project context is enabled. Results depend on the language support installed in VS Code.
+
+The extension checks TypeScript and TSX insertions locally against the current source and project options. It skips suggestions that introduce errors or cannot be checked in time. Ordinary suggestions adapt to the cursor: expressions stay short, and comments or block boundaries can produce longer insertions. After accepting a suggestion, Codex Tab can offer one related next step at the same cursor. Set `codexTab.nextStep.enabled` to `false` to disable it.
+
 ## Generate a larger block
 
-Run **Codex Tab: Generate code block**, describe the task in the input box, and wait without editing the file. OpenAI receives the task text, nearby code, and related excerpts when project context is enabled. Leave the input empty to rely on a nearby comment. Review the ghost text and accept it with Tab. The default block limit is 500 lines and the default timeout is 120 seconds; use `codexTab.maxBlockLines` and `codexTab.blockTimeoutMs` to adjust them. Responses beyond the line limit are discarded rather than cut off. The model may still return incomplete or incorrect code. This is a single-file insertion assistant, not a multi-file agent.
+Run **Codex Tab: Generate code block**, describe the task in the input box, and wait without editing the file. The task text and a bounded prefix and suffix of the current file are sent to OpenAI. Leave the input empty to rely on a nearby comment. Review the ghost text and accept it with Tab. The default block limit is 500 lines and the default timeout is 120 seconds; use `codexTab.maxBlockLines` and `codexTab.blockTimeoutMs` to adjust them. Responses beyond the line limit are discarded rather than cut off. The model may still return incomplete or incorrect code. This is a single-file insertion assistant, not a multi-file agent.
 
 The **Codex Tab: Show diagnostic logs** output shows input, output, total and cached-input tokens when OpenAI provides those counts in the completed response. A cache hit sends no new request. An interrupted or cancelled request can still consume tokens even when its usage is unavailable. Token counts are not a remaining subscription balance.
 

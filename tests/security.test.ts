@@ -3,9 +3,10 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import type * as vscode from 'vscode';
-const env = vi.hoisted(() => ({ root: '', trusted: true, excluded: [] as string[] }));
-vi.mock('vscode', () => ({ Uri: { file: (file: string) => ({ scheme: 'file', fsPath: file }) }, workspace: { get isTrusted() { return env.trusted; }, getWorkspaceFolder: () => ({ uri: { scheme:'file', fsPath:env.root } }), getConfiguration: () => ({ get: () => env.excluded }) } }));
+const env = vi.hoisted(() => ({ root: '', trusted: true, excluded: [] as string[], executeCommand: vi.fn() }));
+vi.mock('vscode', () => ({ commands: { executeCommand: env.executeCommand }, Uri: { file: (file: string) => ({ scheme: 'file', fsPath: file }) }, workspace: { textDocuments: [], get isTrusted() { return env.trusted; }, getWorkspaceFolder: () => ({ uri: { scheme:'file', fsPath:env.root } }), getConfiguration: () => ({ get: () => env.excluded }) } }));
 import { allowedDocument } from '../src/services/security/files.js';
+import { collectDefinitions } from '../src/services/context/definitions.js';
 import { collectProjectContext } from '../src/services/context/project.js';
 const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root,{recursive:true,force:true}))); env.trusted = true; env.excluded = []; });
@@ -36,4 +37,33 @@ it('uses imported APIs while excluding ignored and credential-bearing neighbors'
   const snippets = await collectProjectContext(document, source, 'findUser', 2400, new AbortController().signal);
   expect(snippets).toEqual([{ file: 'users.ts', line: 1, excerpt: 'export function findUser(id: number) {}' }]);
   await expect(collectProjectContext(document, source, 'findUser', 2400, AbortSignal.abort())).resolves.toEqual([]);
+});
+
+it('retrieves definitions, types and allowed references for the same symbol', async () => {
+  env.root = await mkdtemp(path.join(tmpdir(), 'codex-tab-symbol-'));
+  roots.push(env.root);
+  const location = (name: string) => ({
+    uri: { scheme: 'file', fsPath: path.join(env.root, name), toString: () => name },
+    range: { start: { line: 0 }, end: { line: 0 } },
+  });
+  const fixtures = {
+    'api.ts': 'export function getUser(id: UserId) {}',
+    'types.ts': 'export type UserId = number;',
+    'other.ts': 'getUser(3);',
+    'private.ts': 'getUser(8);',
+  };
+  await Promise.all(Object.entries(fixtures).map(([file, body]) => writeFile(path.join(env.root, file), body)));
+  await writeFile(path.join(env.root, '.codexignore'), 'private.ts\n');
+  env.executeCommand.mockImplementation(async (command: string) => {
+    if (command === 'vscode.executeDefinitionProvider') return [location('api.ts')];
+    if (command === 'vscode.executeTypeDefinitionProvider') return [location('types.ts')];
+    return [location('private.ts'), location('other.ts')];
+  });
+  const position = { line: 0, character: 0 };
+  const doc = { uri: location('app.ts').uri, positionAt: () => position } as unknown as vscode.TextDocument;
+  const result = await collectDefinitions(doc, 'getUser(', 8, new AbortController().signal);
+  expect(result.map(item => [item.kind, item.file])).toEqual([
+    ['definition', 'api.ts'], ['type', 'types.ts'], ['usage', 'other.ts'],
+  ]);
+  expect(env.executeCommand).toHaveBeenCalledWith('vscode.executeReferenceProvider', doc.uri, position);
 });

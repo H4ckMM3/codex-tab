@@ -1,6 +1,6 @@
 {
   "name": "codex-tab",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "private": true,
   "description": "Inline code completion using an eligible ChatGPT plan.",
   "scripts": {
@@ -159,6 +159,11 @@
           "type": "boolean",
           "default": true,
           "description": "Include small excerpts from related files in this trusted workspace in requests to OpenAI."
+        },
+        "codexTab.nextStep.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Request one related inline suggestion after accepting a Codex Tab completion."
         }
       }
     }

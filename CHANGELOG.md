@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11
+
+Use VS Code definitions, types and references for inline completion. Check TypeScript insertions locally, adapt suggestion length to the cursor and offer one related follow-up after acceptance.
+
 ## 0.1.10
 
 Use excerpts from related project files to ground inline completions in existing APIs and conventions.

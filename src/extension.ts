@@ -20,7 +20,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     command('codexTab.toggle', async () => { const cfg = vscode.workspace.getConfiguration('codexTab'); await cfg.update('enabled', !cfg.get('enabled', true), vscode.ConfigurationTarget.Global); provider.cancel(); }),
     command('codexTab.selectModel', async () => { const models = await client.models(AbortSignal.timeout(20000)); if (!models.length) throw new Error('No models are available for this account.'); const selected = await vscode.window.showQuickPick(models.map(m => ({ label: m.displayName, description: m.slug, slug: m.slug })), { placeHolder: 'Using ChatGPT plan — choose a model' }); if (selected) { provider.cancel(); provider.clear(); await vscode.workspace.getConfiguration('codexTab').update('model', selected.slug, vscode.ConfigurationTarget.Global); } }),
     command('codexTab.clearCache', async () => { provider.clear(); void vscode.window.showInformationMessage('Codex Tab cache cleared.'); }),
-    vscode.commands.registerCommand('codexTab.suggestionAccepted', (id: unknown, source: unknown) => { if (typeof id === 'number' && (source === 'OpenAI' || source === 'cache')) output.appendLine(`[${new Date().toISOString()}] Suggestion #${id}: accepted in VS Code (source: ${source}).`); }),
+    vscode.commands.registerCommand('codexTab.suggestionAccepted', async (id: unknown, source: unknown) => {
+      if (typeof id !== 'number' || (source !== 'OpenAI' && source !== 'cache')) return;
+      output.appendLine(`[${new Date().toISOString()}] Suggestion #${id}: accepted in VS Code (source: ${source}).`);
+      const editor = vscode.window.activeTextEditor;
+      if (editor) await provider.offerNextStep(id, editor);
+    }),
     command('codexTab.logs', async () => { output.show(); }),
     command('codexTab.manageUsage', async () => { await vscode.env.openExternal(vscode.Uri.parse('https://chatgpt.com/settings/usage')); }),
     command('codexTab.generateBlock', async () => { const editor = vscode.window.activeTextEditor; if (!editor) throw new Error('Open a source file and place the cursor where the block should be inserted.'); const instruction = await vscode.window.showInputBox({ prompt: 'Describe the code to generate (sent to OpenAI). Leave empty to use a nearby comment.', placeHolder: 'For example: implement a function that validates email addresses', ignoreFocusOut: true }); if (instruction === undefined) return; if (editor !== vscode.window.activeTextEditor) throw new Error('The active editor changed. Run the command again.'); await vscode.commands.executeCommand('editor.action.inlineSuggest.hide'); provider.requestBlock(editor, instruction); await vscode.commands.executeCommand('editor.action.inlineSuggest.trigger'); }),
